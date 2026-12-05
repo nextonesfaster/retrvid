@@ -2,11 +2,9 @@
 
 `retrvid` (binary name: `rid`) is a command-line tool that stores and retrieves ids with a lookup name.
 
-The ids are stored in a `toml` file in your default data directory. You can change the location of this file by setting the `RETRVID_DATA` environment variable. See the [Data Storage](#data-storage) section for more details.
+The ids are stored in your system keychain. Only their lookup names are kept in a `toml` index file in your default data directory. You can change the location of this file by setting the `RETRVID_DATA` environment variable. See the [Data Storage](#data-storage) section for more details.
 
 `retrvid` is useful when you have a bunch of ids that you often need to copy, for instance, your student number, health number, etc. While primarly made for ids, you can store any text string with a simple lookup name and quickly copy it to your clipboard.
-
-Note that the data is **NOT** stored securely, do not use this for any sensitive information on a shared computer.
 
 ## Usage
 
@@ -28,6 +26,9 @@ OPTIONS:
     -l, --list               List all stored id names
     -a, --add <NAME> <ID>    Add provided name and id to the database
     -r, --remove <NAME>      Remove provided id (name) from the database
+    -e, --export <FILE>      Export all names and ids in PLAINTEXT to a `toml` file (`-` for
+                             stdout)
+    -i, --import <FILE>      Import names and ids from a file created with `--export`
     -h, --help               Print help information
     -V, --version            Print version information
 ```
@@ -65,7 +66,17 @@ The executable will be at `./target/release/rid`. You can move it to your `PATH`
 
 ## Data Storage
 
-The ids are stored in a `toml` file. By default, the location of this file is `$DATA_DIR/retrvid/ids.toml` where `$DATA_DIR` is as follows:
+The ids are stored in your system's secure credential store, under the service name `retrvid`:
+
+| Platform |            Credential store             |
+| :------: | :-------------------------------------: |
+|  Linux   | Secret Service (GNOME Keyring, KWallet) |
+|  macOS   |                Keychain                 |
+| Windows  |           Credential Manager            |
+
+On Linux, a Secret Service provider must be running; headless sessions often lack one.
+
+The lookup names (not the ids) are stored in a `toml` index file. By default, the location of this file is `$DATA_DIR/retrvid/ids.toml` where `$DATA_DIR` is as follows:
 
 | Platform |                `$DATA_DIR`                 |
 | :------: | :----------------------------------------: |
@@ -74,6 +85,21 @@ The ids are stored in a `toml` file. By default, the location of this file is `$
 | Windows  |      `C:\Users\Alice\AppData\Roaming`      |
 
 You can override this by setting the `RETRVID_DATA` environment variable as the path of the data file. The environment variable takes precedence over the default location.
+
+### Migrating from older versions
+
+Older versions of `retrvid` stored the ids in plaintext in the data file. The first time you run the new version, it moves every id into the keychain and rewrites the data file so it holds only the names.
+
+### Moving ids to another machine
+
+The keychain stays on the machine it belongs to. To move your ids, export them on the old machine, copy the file over, and import it on the new one:
+
+```sh
+rid --export ids-export.toml   # on the old machine
+rid --import ids-export.toml   # on the new machine
+```
+
+The export file holds your ids in **plaintext**. Delete it once you have imported it.
 
 ## License
 
