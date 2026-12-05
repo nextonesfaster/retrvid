@@ -75,11 +75,11 @@ fn data_path() -> Result<PathBuf, &'static str> {
 fn get_data<P: AsRef<Path>>(path: P) -> Result<Data, Error> {
     let path = path.as_ref();
     let data_str = if !&path.exists() {
-        fs::create_dir_all(&path.parent().ok_or("invalid data path")?)?;
-        fs::File::create(&path)?;
+        fs::create_dir_all(path.parent().ok_or("invalid data path")?)?;
+        fs::File::create(path)?;
         String::new()
     } else {
-        fs::read_to_string(&path)?
+        fs::read_to_string(path)?
     };
 
     toml::from_str(&data_str).map_err(|e| e.into())
@@ -138,10 +138,10 @@ fn get_id(app: App, mut data: HashMap<String, String>) -> Result<(), Error> {
     let name = app.name.ok_or("no id name specified")?;
     let id = data
         .remove(&name)
-        .ok_or(format!("id `{}` not found", &name))?;
+        .ok_or(format!("id `{name}` not found"))?;
 
     if app.print {
-        println!("{}", &id);
+        println!("{id}");
     }
 
     if !app.no_copy {
