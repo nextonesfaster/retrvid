@@ -29,6 +29,7 @@ OPTIONS:
     -e, --export <FILE>      Export all names and ids in PLAINTEXT to a `toml` file (`-` for
                              stdout)
     -i, --import <FILE>      Import names and ids from a file created with `--export`
+        --data-path          Print the path of the data file and exit
     -h, --help               Print help information
     -V, --version            Print version information
 ```
@@ -84,7 +85,7 @@ The lookup names (not the ids) are stored in a `toml` index file. By default, th
 |  macOS   | `/Users/Alice/Library/Application Support` |
 | Windows  |      `C:\Users\Alice\AppData\Roaming`      |
 
-You can override this by setting the `RETRVID_DATA` environment variable as the path of the data file. The environment variable takes precedence over the default location.
+You can override this by setting the `RETRVID_DATA` environment variable as the path of the data file. The environment variable takes precedence over the default location. Run `rid --data-path` to see which path is in use.
 
 ### Migrating from older versions
 

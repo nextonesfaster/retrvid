@@ -88,6 +88,12 @@ struct App {
     /// Ids with a name that already exists are overwritten.
     #[clap(short, long, value_name = "FILE")]
     import: Option<PathBuf>,
+    /// Print the path of the data file and exit.
+    ///
+    /// The data file holds the id names; set `RETRVID_DATA` to change its path.
+    /// Cannot be used with any other argument.
+    #[clap(long, exclusive = true)]
+    data_path: bool,
 }
 
 fn data_path() -> Result<PathBuf, &'static str> {
@@ -283,6 +289,12 @@ fn run() -> Result<(), Error> {
     let store = &Keychain;
 
     let data_path = data_path()?;
+
+    if app.data_path {
+        println!("{}", data_path.display());
+        return Ok(());
+    }
+
     let (index, migrated) = get_index(store, &data_path)?;
     if let Some(count) = migrated {
         eprintln!(
@@ -427,6 +439,28 @@ mod tests {
     fn cli_rejects_two_commands_at_once() {
         assert!(App::try_parse_from(["rid", "-l", "-r", "a"]).is_err());
         assert!(App::try_parse_from(["rid", "-e", "out.toml", "-i", "in.toml"]).is_err());
+    }
+
+    #[test]
+    fn cli_data_path_must_be_used_alone() {
+        assert!(App::try_parse_from(["rid", "--data-path"]).unwrap().data_path);
+        for other in [
+            &["-l"][..],
+            &["name"],
+            &["-p"],
+            &["-C"],
+            &["-a", "n", "id"],
+            &["-r", "n"],
+            &["-e", "-"],
+            &["-i", "f"],
+        ] {
+            let args = ["rid", "--data-path"].iter().chain(other);
+            assert!(
+                App::try_parse_from(args).is_err(),
+                "--data-path accepted with {:?}",
+                other
+            );
+        }
     }
 
     #[test]
